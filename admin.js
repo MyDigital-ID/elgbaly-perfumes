@@ -166,7 +166,7 @@ function editProduct(p) {
   sheet.onchange = async e => {
     const t = e.target; markDirty();
     if (t.id === 'pfile' && t.files[0]) {
-      try { const path = p._new ? `assets/images/p/${p.id}.jpg` : `assets/images/p/${p.id}-${stamp()}.jpg`; p.img = await stageImage(t.files[0], path); const th = $('#pthumb'); th.src = imgSrc(p.img); th.hidden = false; } catch (er) { toast(er.message); }
+      try { const path = `assets/uploads/p-${p.id}-${stamp()}.jpg`; p.img = await stageImage(t.files[0], path); const th = $('#pthumb'); th.src = imgSrc(p.img); th.hidden = false; } catch (er) { toast(er.message); }
     } else if (t.id === 'pname') p.name = t.value.trim();
     else if (t.id === 'pcat') p.cat = t.value || null;
     else if (t.id === 'pgen') p.gender = t.value || null;
@@ -210,7 +210,7 @@ $('#t-offers').addEventListener('change', async e => {
   const c = e.target.closest('.card'); if (!c) return; const o = DB.offers[+c.dataset.i]; markDirty();
   if (e.target.matches('[data-txt]')) o.text = e.target.value;
   else if (e.target.matches('[data-vis]')) o.visible = e.target.checked;
-  else if (e.target.matches('[data-file]') && e.target.files[0]) { try { o.img = await stageImage(e.target.files[0], `assets/images/offers/${o.id}-${stamp()}.jpg`); renderOffers(); } catch (er) { toast(er.message); } }
+  else if (e.target.matches('[data-file]') && e.target.files[0]) { try { o.img = await stageImage(e.target.files[0], `assets/uploads/offer-${o.id}-${stamp()}.jpg`); renderOffers(); } catch (er) { toast(er.message); } }
 });
 $('#t-offers').addEventListener('click', e => {
   if (e.target.id === 'addO') return addOffer();
@@ -225,7 +225,7 @@ function addOffer() {
     if (e.target.id !== 'odone') return;
     const f = $('#ofile').files[0]; if (!f) return toast('اختر صورة للعرض');
     const id = 'o' + stamp();
-    try { const img = await stageImage(f, `assets/images/offers/${id}.jpg`); (DB.offers = DB.offers || []).push({ id, img, text: $('#otxt').value.trim(), visible: true }); markDirty(); closeSheet(); } catch (er) { toast(er.message); }
+    try { const img = await stageImage(f, `assets/uploads/offer-${id}.jpg`); (DB.offers = DB.offers || []).push({ id, img, text: $('#otxt').value.trim(), visible: true }); markDirty(); closeSheet(); } catch (er) { toast(er.message); }
   };
 }
 
