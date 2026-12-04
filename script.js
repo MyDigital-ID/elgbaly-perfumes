@@ -51,7 +51,7 @@ function minPrice(p, k) {
 const dispName = p => /^\d+$/.test(String(p.name)) ? 'عطر رقم ' + p.name : p.name;
 
 async function load() {
-  try { DB = await (await fetch('site-data.json', { cache: 'no-cache' })).json(); }
+  try { DB = await (await fetch('site-data.json?t=' + Date.now(), { cache: 'no-store' })).json(); }
   catch (e) { $('#app').insertAdjacentHTML('afterbegin', '<p class="empty">تعذر تحميل البيانات. تأكد من الاتصال بالإنترنت وأعد المحاولة.</p>'); return; }
   const s = DB.settings;
   $('#lnkCall').href = 'tel:+' + s.phone; $('#lnkWa').href = 'https://wa.me/' + s.phone;

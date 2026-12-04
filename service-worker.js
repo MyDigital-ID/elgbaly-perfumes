@@ -1,4 +1,4 @@
-const V = 'jabali-v3';
+const V = 'jabali-v4';
 const SHELL = ['loader.js', './', 'index.html', 'style.css', 'script.js', 'manifest.json', 'assets/icons/icon-192.png', 'assets/apple-touch-icon.png', 'assets/images/ui/banner.jpg', 'assets/images/ui/bg.jpg', 'assets/images/ui/splash-poster.jpg', 'site-data.json'];
 
 self.addEventListener('install', e => {
@@ -46,6 +46,10 @@ self.addEventListener('fetch', e => {
         return hit || net;
       }));
     }
+    return;
+  }
+  if (u.pathname.endsWith('/site-data.json')) {
+    e.respondWith(fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(V).then(c => c.put('site-data.json', cp)); } return r; }).catch(() => caches.match('site-data.json')));
     return;
   }
   if (u.pathname.endsWith('.mp4')) { e.respondWith(rangeVideo(req).catch(() => fetch(req))); return; }

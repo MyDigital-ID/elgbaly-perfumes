@@ -7,9 +7,7 @@ const QK = [['original', 'أوريجينال'], ['outlet', 'أوتلت'], ['copy
 const priceGrid = (attr, ml, vals, defs) => '<div class="pgrid">' + QK.map(([k, t]) => `<label><small>${t}</small><input type="number" inputmode="decimal" min="0" ${attr}="${ml}:${k}" placeholder="${defs && defs[k] != null ? 'الافتراضي ' + defs[k] : 'السعر'}" value="${vals && vals[k] != null ? vals[k] : ''}"></label>`).join('') + '</div>';
 const GEN = { men: 'رجالي', women: 'نسائي', unisex: 'للجنسين' };
 const AR = s => String(s ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
-const KEY = 'jb_gh_v1';
-let cfg = {}; try { cfg = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
-let DB = null, sha = null, dirty = false, shown = 80;
+let DB = null, dirty = false, shown = 80;
 const pending = {};   // path -> {b64, preview}
 const imgSrc = p => (pending[p] && pending[p].preview) || p;
 
@@ -18,59 +16,53 @@ const status = m => { $('#status').textContent = m; };
 function markDirty(v = true) { dirty = v; $('#saveBtn').disabled = !v; }
 addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
-/* ---------- GitHub ---------- */
-const ready = () => cfg.repo && cfg.token;
-const api = p => `https://api.github.com/repos/${cfg.repo}/contents/${p}`;
-const hdr = () => ({ Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' });
-const br = () => cfg.branch || 'main';
-function u8b64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
-const textB64 = t => u8b64(new TextEncoder().encode(t));
-async function ghGet(path) {
-  const r = await fetch(api(path) + '?ref=' + encodeURIComponent(br()) + '&t=' + Date.now(), { headers: hdr() });
-  if (r.status === 404) return null;
-  if (r.status === 401 || r.status === 403) throw new Error('الرمز (Token) غير صحيح أو بلا صلاحية كتابة على المستودع');
-  if (!r.ok) throw new Error('خطأ من GitHub: ' + r.status);
-  return r.json();
+/* ---------- Worker (كلمة السر + النشر على GitHub) ---------- */
+const WORKER = 'https://aljabali-admin.download-my-app.workers.dev';
+const REPO = 'MyDigital-ID/elgbaly-perfumes';
+let KEY = sessionStorage.getItem('jb_admin_key') || '';
+const ERR = { invalid_data: 'البيانات ناقصة فلم تُحفظ', path_not_allowed: 'مسار غير مسموح', bad_image: 'الصورة كبيرة أو غير صالحة', repo_not_allowed: 'المستودع غير مسموح في إعدادات الـ Worker', origin_not_allowed: 'الموقع غير مسموح في ALLOWED_ORIGINS بالـ Worker', file_not_found: 'ملف site-data.json غير موجود في المستودع' };
+async function api(path, opt = {}) {
+  let r;
+  try { r = await fetch(WORKER + path + (path.includes('?') ? '&' : '?') + 'repo=' + encodeURIComponent(REPO), { ...opt, headers: { 'X-Admin-Key': KEY, 'Content-Type': 'application/json' } }); }
+  catch (e) { throw new Error('تعذر الوصول للـ Worker، تأكد من الإنترنت'); }
+  let j = {}; try { j = await r.json(); } catch (_) {}
+  if (r.status === 401) { logout(); throw new Error('كلمة السر غير صحيحة أو انتهت الجلسة'); }
+  if (!r.ok) throw new Error(ERR[j.error] || (j.error === 'github_error' ? 'GitHub رفض الطلب (' + (j.status || r.status) + ')، راجع صلاحيات التوكن' : 'خطأ ' + r.status));
+  return j;
 }
-async function ghPut(path, b64, msg, tries = 2) {
-  const ex = path === 'site-data.json' && sha ? { sha } : await ghGet(path);
-  const body = { message: msg, content: b64, branch: br() }; if (ex && ex.sha) body.sha = ex.sha;
-  const r = await fetch(api(path), { method: 'PUT', headers: hdr(), body: JSON.stringify(body) });
-  if ((r.status === 409 || r.status === 422) && tries > 1) { if (path === 'site-data.json') { const g = await ghGet(path); sha = g && g.sha; } return ghPut(path, b64, msg, tries - 1); }
-  if (!r.ok) throw new Error('تعذر رفع ' + path + ' (' + r.status + ')');
-  const j = await r.json(); if (path === 'site-data.json') sha = j.content.sha;
+async function login(pw) {
+  const le = $('#lerr'); le.textContent = '';
+  if (!pw) { le.textContent = 'اكتب كلمة السر'; return; }
+  const b = $('#loginBtn'); b.disabled = true;
+  try {
+    const r = await fetch(WORKER + '/ping', { headers: { 'X-Admin-Key': pw } });
+    if (r.status === 401) { le.textContent = 'كلمة السر غير صحيحة'; return; }
+    if (!r.ok) { le.textContent = 'خطأ في الاتصال (' + r.status + ')'; return; }
+    KEY = pw; sessionStorage.setItem('jb_admin_key', pw); document.body.classList.add('in'); $('#pw').value = '';
+    await loadDB().catch(e => status('⚠ ' + e.message));
+  } catch (e) { le.textContent = 'تعذر الوصول للـ Worker، تأكد من الإنترنت'; }
+  finally { b.disabled = false; }
 }
+function logout() { KEY = ''; sessionStorage.removeItem('jb_admin_key'); DB = null; document.body.classList.remove('in'); }
 async function loadDB() {
   status('جارٍ تحميل البيانات…');
-  try {
-    if (ready()) {
-      const g = await ghGet('site-data.json');
-      if (!g) throw new Error('الملف site-data.json غير موجود في المستودع');
-      sha = g.sha; DB = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(g.content.replace(/\s/g, '')), c => c.charCodeAt(0))));
-      status('متصل بـ ' + cfg.repo + ' — التعديلات تُنشر مباشرة عند الحفظ');
-    } else {
-      DB = await (await fetch('site-data.json', { cache: 'no-cache' })).json();
-      status('غير مربوط بـ GitHub — اذهب لتبويب «الربط مع GitHub» لتفعيل النشر');
-    }
-  } catch (e) {
-    status('⚠ ' + e.message);
-    if (!DB) { try { DB = await (await fetch('site-data.json', { cache: 'no-cache' })).json(); } catch (_) {} }
-  }
-  if (DB) renderAll();
+  const j = await api('/file?path=site-data.json');
+  DB = JSON.parse(j.text);
+  status('متصل — التعديلات تُنشر على الموقع عند الحفظ');
+  renderAll();
 }
 async function save() {
   if (!DB) return;
   const out = JSON.parse(JSON.stringify(DB));
-  if (!ready()) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' })); a.download = 'site-data.json'; a.click();
-    toast('غير مربوط بـ GitHub: تم تنزيل الملف فقط (الصور الجديدة لا تُرفع بهذه الطريقة)'); return;
-  }
   const btn = $('#saveBtn'); btn.disabled = true; btn.textContent = 'جارٍ الحفظ…';
   try {
-    for (const [p, v] of Object.entries(pending)) { status('رفع صورة ' + p); await ghPut(p, v.b64, 'رفع صورة'); delete pending[p]; }
+    for (const [p, v] of Object.entries(pending)) {
+      status('رفع صورة…');
+      await api('/file', { method: 'PUT', body: JSON.stringify({ path: p, b64: v.b64, message: 'upload image' }) });
+      delete pending[p];
+    }
     status('نشر البيانات…');
-    await ghPut('site-data.json', textB64(JSON.stringify(out, null, 1)), 'تحديث بيانات المتجر من لوحة التحكم');
+    await api('/file', { method: 'PUT', body: JSON.stringify({ path: 'site-data.json', text: JSON.stringify(out, null, 1), message: 'update from admin panel' }) });
     markDirty(false); status('تم الحفظ ✔ — يظهر في الموقع خلال دقيقة تقريباً'); toast('تم الحفظ والنشر');
   } catch (e) { markDirty(true); status('⚠ ' + e.message); toast('فشل الحفظ: ' + e.message); }
   btn.textContent = 'حفظ ونشر التغييرات';
@@ -99,9 +91,9 @@ async function stageImage(file, path) { pending[path] = await resize(file); retu
 $('#tabs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   [...$('#tabs').children].forEach(x => x.classList.toggle('on', x === b));
-  ['products', 'offers', 'sizes', 'bulk', 'settings'].forEach(t => $('#t-' + t).hidden = t !== b.dataset.t);
+  ['products', 'offers', 'sizes', 'bulk'].forEach(t => $('#t-' + t).hidden = t !== b.dataset.t);
 });
-function renderAll() { renderProducts(); renderOffers(); renderSizes(); renderBulk(); renderSettings(); }
+function renderAll() { renderProducts(); renderOffers(); renderSizes(); renderBulk(); }
 
 /* ---------- العطور ---------- */
 let fq = '', fc = 'all';
@@ -278,24 +270,9 @@ $('#t-bulk').addEventListener('click', e => {
   }
 });
 
-/* ---------- الربط مع GitHub ---------- */
-function renderSettings() {
-  $('#t-settings').innerHTML = `<div class="card"><h3>ربط لوحة التحكم بالمستودع</h3>
-    <p class="note">لكي تُنشر التعديلات تلقائياً على الموقع، أدخل بيانات المستودع ورمز الوصول (Token). يُحفظ الرمز على هذا الجهاز فقط ولا يظهر لأحد.</p>
-    <label class="f"><span>المستودع (اسم المستخدم/اسم المستودع)</span><input type="text" id="gRepo" dir="ltr" placeholder="username/aljabali-perfumes" value="${esc(cfg.repo || '')}"></label>
-    <label class="f"><span>الفرع</span><input type="text" id="gBr" dir="ltr" placeholder="main" value="${esc(cfg.branch || 'main')}"></label>
-    <label class="f"><span>رمز الوصول (Token)</span><input type="password" id="gTok" dir="ltr" placeholder="github_pat_…" value="${esc(cfg.token || '')}"></label>
-    <button class="btn fill" id="gSave" style="width:100%;margin-top:12px">حفظ وإعادة تحميل البيانات</button>
-    ${cfg.token ? '<button class="btn red" id="gOut" style="width:100%;margin-top:10px">فصل هذا الجهاز</button>' : ''}</div>
-    <div class="card"><h3>طريقة إنشاء الرمز</h3><p class="note">من GitHub: Settings ← Developer settings ← Personal access tokens ← Fine-grained tokens ← Generate new token. اختر هذا المستودع فقط، وفي Permissions اجعل Contents = Read and write. انسخ الرمز والصقه هنا.</p></div>`;
-}
-$('#t-settings').addEventListener('click', async e => {
-  if (e.target.id === 'gSave') {
-    cfg = { repo: $('#gRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, ''), branch: $('#gBr').value.trim() || 'main', token: $('#gTok').value.trim() };
-    localStorage.setItem(KEY, JSON.stringify(cfg)); sha = null; DB = null; await loadDB();
-  }
-  if (e.target.id === 'gOut') { localStorage.removeItem(KEY); cfg = {}; sha = null; DB = null; await loadDB(); }
-});
-
-loadDB();
+/* ---------- الدخول ---------- */
+$('#loginBtn').addEventListener('click', () => login($('#pw').value));
+$('#pw').addEventListener('keydown', e => { if (e.key === 'Enter') login($('#pw').value); });
+$('#logoutBtn').addEventListener('click', () => { if (!dirty || confirm('فيه تعديلات لم تُحفظ. تسجيل الخروج؟')) { markDirty(false); logout(); } });
+if (KEY) { document.body.classList.add('in'); loadDB().catch(e => status('⚠ ' + e.message)); }
 })();
