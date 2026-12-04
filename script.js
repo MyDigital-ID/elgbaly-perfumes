@@ -48,6 +48,7 @@ function minPrice(p, k) {
   const v = keys.flatMap(x => sizesOf(p, x).map(s => s.price)).filter(x => x != null);
   return v.length ? Math.min(...v) : null;
 }
+const notesHtml = p => (p.notes && String(p.notes).trim() && p.notesShow !== false) ? `<div class="notes"><b>النوتات العطرية</b><p>${esc(String(p.notes).trim()).replace(/\n/g, '<br>')}</p></div>` : '';
 const dispName = p => /^\d+$/.test(String(p.name)) ? 'عطر رقم ' + p.name : p.name;
 
 async function load() {
@@ -197,7 +198,7 @@ function openProduct(p, key) {
     el.innerHTML = `<button class="x" data-x aria-label="إغلاق">×</button>
       <div class="pm-img"><img src="${esc(p.img)}" alt=""></div>
       <h3 class="pm-n">${esc(p.name)}</h3>
-      <div class="tags">${p.cat ? `<span>${CATS[p.cat]}</span>` : ''}${p.gender ? `<span>${GENS[p.gender]}</span>` : ''}</div>` +
+      <div class="tags">${p.cat ? `<span>${CATS[p.cat]}</span>` : ''}${p.gender ? `<span>${GENS[p.gender]}</span>` : ''}</div>${notesHtml(p)}` +
       (withQ ? `<div class="lbl">الجودة</div><div class="chips q3">${Object.entries(QUALS).map(([x, t]) => `<button class="chip ${x === k ? 'on' : ''}" data-k="${x}"><b>${t}</b></button>`).join('')}</div>` : '') +
       (sz.length ? `<div class="lbl">اختر الحجم</div>
       <div class="chips">${sz.map(s => `<button class="chip ${s.ml === sel ? 'on' : ''}" data-ml="${s.ml}"><b>${s.ml} مل</b><small>${s.price != null ? money(s.price) : 'السعر عند التأكيد'}</small></button>`).join('')}</div>

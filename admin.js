@@ -150,6 +150,11 @@ function editProduct(p) {
     <label class="f"><span>الفئة</span><select id="pgen">${sel(GEN, p.gender, 'غير مصنف (يظهر في كل الفئات)')}</select></label>
     <label class="ck"><input type="checkbox" id="pbest" ${p.best ? 'checked' : ''}>من الأكثر مبيعاً (6 كحد أقصى)</label>
     <label class="ck"><input type="checkbox" id="phid" ${p.hidden ? 'checked' : ''}>إخفاء هذا العطر من الموقع</label>
+    <button class="btn" id="ntToggle" style="width:100%;margin-top:12px;text-align:right">النوتات العطرية ${p.notes ? '▴' : '▾'}</button>
+    <div id="ntBox" ${p.notes ? '' : 'hidden'} style="margin-top:8px">
+      <textarea id="pnotes" rows="4" placeholder="اكتب النوتات هنا، مثال: أعلى: برغموت · قلب: ورد · قاعدة: عنبر ومسك">${esc(p.notes || '')}</textarea>
+      <label class="ck"><input type="checkbox" id="pnshow" ${p.notesShow === false ? '' : 'checked'}>إظهار النوتات في الموقع (تظهر فقط لو فيها كلام)</label>
+    </div>
     <h3 style="margin:16px 0 4px;color:#e8c765;font-size:17px">الأحجام والأسعار لهذا العطر</h3><p class="note" style="margin:0 0 8px">اترك السعر فارغاً لاستخدام السعر الافتراضي. أزل العلامة لإخفاء الحجم.</p>${sizes}
     <button class="btn fill" id="pdone" style="width:100%;margin-top:6px">${isNew ? 'إضافة العطر' : 'تم'}</button>
     ${isNew ? '' : '<button class="btn red" id="pdel" style="width:100%;margin-top:10px">حذف العطر نهائياً</button>'}`);
@@ -163,6 +168,8 @@ function editProduct(p) {
     else if (t.id === 'pcat') p.cat = t.value || null;
     else if (t.id === 'pgen') p.gender = t.value || null;
     else if (t.id === 'phid') p.hidden = t.checked;
+    else if (t.id === 'pnotes') { const v = t.value.trim(); if (v) p.notes = v; else delete p.notes; }
+    else if (t.id === 'pnshow') { if (t.checked) delete p.notesShow; else p.notesShow = false; }
     else if (t.id === 'pbest') { if (t.checked && bestCount() >= 6) { t.checked = false; toast('الحد الأقصى 6 عطور في الأكثر مبيعاً. أزل واحداً أولاً.'); } else p.best = t.checked; }
     else if (t.dataset.on) {
       const ml = t.dataset.on, def = DB.settings.sizes.find(s => String(s.ml) === ml).on; const o = p.over[ml] = p.over[ml] || {};
@@ -174,6 +181,7 @@ function editProduct(p) {
     }
   };
   sheet.onclick = e => {
+    if (e.target.id === 'ntToggle') { const bx = $('#ntBox'); bx.hidden = !bx.hidden; e.target.textContent = 'النوتات العطرية ' + (bx.hidden ? '▾' : '▴'); return; }
     if (e.target.id === 'pdel') { if (confirm('حذف العطر رقم ' + p.id + ' نهائياً؟')) { DB.products = DB.products.filter(x => x.id !== p.id); markDirty(); closeSheet(); } return; }
     if (e.target.id === 'pdone') {
       const nm = $('#pname').value.trim(); if (nm) p.name = nm;

@@ -156,3 +156,8 @@ a{color:inherit}
 .fp{color:var(--gold);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(232,199,101,.08)}
 .row .inf small{color:var(--mute);margin-top:-4px;font-size:13px}
 .chips.q3{grid-template-columns:repeat(3,1fr)}
+
+/* النوتات العطرية */
+.notes{margin:10px 2px 2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(5,15,46,.55)}
+.notes b{display:block;font-family:var(--kufi);font-size:15px;color:var(--gold);margin-bottom:4px}
+.notes p{margin:0;font-size:14.5px;line-height:1.8;color:var(--ivory)}
