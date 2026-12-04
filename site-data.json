@@ -93,13 +93,48 @@
  "products": [
   {
    "id": 1,
-   "name": "1",
-   "img": "assets/images/1.jpg",
-   "cat": null,
-   "gender": null,
+   "name": "جان بول غوتييه - لو مال",
+   "img": "assets/uploads/p-1-mx8b9wjm.jpg",
+   "cat": "oriental",
+   "gender": "men",
    "best": false,
    "hidden": false,
-   "over": {}
+   "over": {
+    "30": {
+     "on": false
+    },
+    "50": {
+     "price": {
+      "std": 400,
+      "copy": 600
+     }
+    },
+    "75": {
+     "price": {
+      "original": 7500,
+      "outlet": 1500,
+      "copy": 850,
+      "std": 600
+     }
+    },
+    "100": {
+     "price": {
+      "original": 8500,
+      "outlet": 1800,
+      "copy": 850,
+      "std": 750
+     }
+    },
+    "125": {
+     "on": false
+    },
+    "150": {
+     "on": false
+    },
+    "200": {
+     "on": false
+    }
+   }
   },
   {
    "id": 2,
