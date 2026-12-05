@@ -359,7 +359,7 @@ function sendOrder() {
 /* ---------- تثبيت التطبيق ---------- */
 let dip = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); dip = e; $('#installItem').hidden = false; });
-$('#installItem').addEventListener('click', async () => { if (!dip) return; dip.prompt(); try { await dip.userChoice; } catch (_) {} dip = null; $('#installItem').hidden = true; });
+$('#installItem').addEventListener('click', async () => { if (!dip) return; try { dip.prompt(); await dip.userChoice; } catch (_) {} dip = null; $('#installItem').hidden = true; });
 if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone) $('#iosHint').hidden = false;
 addEventListener('appinstalled', () => { $('#installItem').hidden = true; });
 
