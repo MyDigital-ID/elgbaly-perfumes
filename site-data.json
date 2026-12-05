@@ -2464,26 +2464,30 @@
   {
    "id": "o1",
    "img": "assets/images/offers/o1.jpg",
-   "text": "عرض 1",
-   "visible": true
+   "text": "عرض القمه ثلاث قطع أوتلت \nالسعر الاصلي ٢٢٥٠",
+   "visible": true,
+   "price": 1800
   },
   {
    "id": "o2",
    "img": "assets/images/offers/o2.jpg",
-   "text": "عرض 2",
-   "visible": true
+   "text": "عرض السعادة السعر الأصلي ٧٥٠ جنيه",
+   "visible": true,
+   "price": 650
   },
   {
    "id": "o3",
    "img": "assets/images/offers/o3.jpg",
-   "text": "عرض 3",
-   "visible": true
+   "text": "عرض التحدي السعر الاصلى ٨٥٠ جنيه ",
+   "visible": true,
+   "price": 700
   },
   {
    "id": "o4",
    "img": "assets/images/offers/o4.jpg",
-   "text": "عرض 4",
-   "visible": true
+   "text": "عرض الروقان السعر الاصلي ٨٥٠ جنيه ",
+   "visible": true,
+   "price": 700
   }
  ]
 }
