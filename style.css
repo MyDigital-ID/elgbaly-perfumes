@@ -2,7 +2,7 @@
   --navy:#050f2e;--navy2:#0a1f55;--royal:#1346b8;--ink:#03091c;
   --gold:#e8c765;--gold-d:#b0802a;--ivory:#f7efd8;--mute:#cfc6a6;
   --glass:rgba(5,15,46,.66);--line:rgba(232,199,101,.5);
-  --kufi:"Reem Kufi","Tajawal",system-ui,sans-serif;
+  --kufi:"Tajawal",system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
@@ -146,7 +146,7 @@ a{color:inherit}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
 /* الجودات: كلمات فقط بخط أنيق */
-.tiers{display:flex;align-items:center;justify-content:center;gap:18px;padding:6px 14px 4px;font-family:"Aref Ruqaa","Reem Kufi",serif;font-weight:700;font-size:25px;color:var(--gold);text-shadow:0 2px 12px rgba(0,0,0,.6);flex-wrap:wrap}
+.tiers{display:flex;align-items:center;justify-content:center;gap:18px;padding:6px 14px 4px;font-family:"Tajawal",system-ui,sans-serif;font-weight:800;font-size:21px;color:var(--gold);text-shadow:0 2px 12px rgba(0,0,0,.6);flex-wrap:wrap}
 .tiers i{width:1px;height:22px;background:linear-gradient(transparent,var(--line),transparent)}
 /* أيقونات الأقسام */
 .frame .ic{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--gold);background:rgba(232,199,101,.08);margin-inline-start:14px}
@@ -161,3 +161,14 @@ a{color:inherit}
 .notes{margin:10px 2px 2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(5,15,46,.55)}
 .notes b{display:block;font-family:var(--kufi);font-size:15px;color:var(--gold);margin-bottom:4px}
 .notes p{margin:0;font-size:14.5px;line-height:1.8;color:var(--ivory)}
+
+/* الرجوع والرئيسية والسهم */
+.tl{display:flex;gap:10px;align-items:center}
+.to-top{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:35;width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:rgba(5,15,46,.88);color:var(--gold);display:grid;place-items:center;padding:0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+body.lock .to-top{display:none}
+.sum{margin-top:14px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(5,15,46,.55);display:flex;justify-content:space-between;font-weight:700}
+.row .otx{font-size:14px;line-height:1.5;color:var(--ivory);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fld select{width:100%;height:46px;border-radius:10px;border:1px solid var(--line);background:rgba(5,15,46,.7);color:var(--ivory);font:inherit;padding:0 10px;outline:none}
+.fld select:focus{border-color:var(--gold)}
+.fld input::placeholder,.fld textarea::placeholder{color:rgba(247,239,216,.32)}
+#cart .cta.ghost{margin-top:10px}

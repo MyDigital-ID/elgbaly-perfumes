@@ -3,8 +3,8 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CATS = { oriental: 'شرقية', western: 'غربية', bodysplash: 'بادي سبلاش', blends: 'تركيبات عطرية' };
-const QK = [['original', 'أوريجينال'], ['outlet', 'أوتلت'], ['copy', 'هاي كوبي'], ['std', 'تركيبات وبادي سبلاش']];
-const priceGrid = (attr, ml, vals, defs) => '<div class="pgrid">' + QK.map(([k, t]) => `<label><small>${t}</small><input type="number" inputmode="decimal" min="0" ${attr}="${ml}:${k}" placeholder="${defs && defs[k] != null ? 'الافتراضي ' + defs[k] : 'السعر'}" value="${vals && vals[k] != null ? vals[k] : ''}"></label>`).join('') + '</div>';
+const QK = [['original', 'أوريجينال'], ['outlet', 'أوتلت'], ['copy', 'ماستر بوكس'], ['std', 'تركيبات وبادي سبلاش']];
+const priceGrid = (attr, aattr, ml, vals, defs, av) => '<div class="pgrid">' + QK.map(([k, t]) => `<label><small><input type="checkbox" ${aattr}="${ml}:${k}" ${av && av[k] === false ? '' : 'checked'}>${t}</small><input type="number" inputmode="decimal" min="0" ${attr}="${ml}:${k}" placeholder="${defs && defs[k] != null ? 'الافتراضي ' + defs[k] : 'سعر'}" value="${vals && vals[k] != null ? vals[k] : ''}"></label>`).join('') + '</div>';
 const GEN = { men: 'رجالي', women: 'نسائي', unisex: 'للجنسين' };
 const AR = s => String(s ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 let DB = null, dirty = false, shown = 80;
@@ -140,7 +140,8 @@ function editProduct(p) {
   const sel = (map, v, blank) => `<option value="">${blank}</option>` + Object.entries(map).map(([k, t]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${t}</option>`).join('');
   const sizes = DB.settings.sizes.map(s => {
     const o = (p.over || {})[s.ml] || {}, on = o.on != null ? o.on : s.on;
-    return `<div class="card"><label class="ck" style="margin:0 0 6px"><input type="checkbox" data-on="${s.ml}" ${on ? 'checked' : ''}>${s.ml} مل</label>${priceGrid('data-pr', s.ml, o.price, s.price)}</div>`;
+    const av = {}; QK.forEach(([k]) => { av[k] = (o.q && o.q[k] != null) ? o.q[k] : !(s.q && s.q[k] === false); });
+    return `<div class="card"><label class="ck" style="margin:0 0 6px"><input type="checkbox" data-on="${s.ml}" ${on ? 'checked' : ''}>${s.ml} مل</label>${priceGrid('data-pr', 'data-pq', s.ml, o.price, s.price, av)}</div>`;
   }).join('');
   openSheet(`<h2>${isNew ? 'إضافة عطر جديد' : 'عطر رقم ' + p.id}</h2>
     ${p.img ? `<img class="thumb" id="pthumb" src="${esc(imgSrc(p.img))}" alt="">` : '<img class="thumb" id="pthumb" alt="" hidden>'}
@@ -178,6 +179,11 @@ function editProduct(p) {
       const [ml, k] = t.dataset.pr.split(':'), o = p.over[ml] = p.over[ml] || {}; o.price = o.price || {};
       if (t.value === '') delete o.price[k]; else o.price[k] = Math.max(0, +t.value);
       if (!Object.keys(o.price).length) delete o.price; if (!Object.keys(o).length) delete p.over[ml];
+    } else if (t.dataset.pq) {
+      const [ml, k] = t.dataset.pq.split(':'), sz = DB.settings.sizes.find(x => String(x.ml) === ml);
+      const defv = !(sz.q && sz.q[k] === false), o = p.over[ml] = p.over[ml] || {}; o.q = o.q || {};
+      if (t.checked === defv) delete o.q[k]; else o.q[k] = t.checked;
+      if (!Object.keys(o.q).length) delete o.q; if (!Object.keys(o).length) delete p.over[ml];
     }
   };
   sheet.onclick = e => {
@@ -202,6 +208,7 @@ function renderOffers() {
     <p class="note">يظهر قسم العروض في آخر الصفحة الرئيسية. أي عرض تخفيه لا يظهر للعملاء، ولو أخفيت كل العروض يختفي القسم كله.</p>` +
     (DB.offers || []).map((o, i) => `<div class="card" data-i="${i}"><div style="display:flex;gap:10px;align-items:center"><img src="${esc(imgSrc(o.img))}" alt="" style="width:76px;height:76px;border-radius:8px;object-fit:cover"><div style="flex:1">
       <textarea rows="3" data-txt placeholder="نص العرض أو الخصم">${esc(o.text)}</textarea></div></div>
+      <label class="f"><span>سعر العرض (اختياري)</span><input type="number" min="0" inputmode="decimal" data-oprice value="${o.price != null ? o.price : ''}" placeholder="فارغ = السعر عند التأكيد"></label>
       <label class="ck"><input type="checkbox" data-vis ${o.visible ? 'checked' : ''}>إظهار العرض في الموقع</label>
       <label class="f"><span>تغيير صورة العرض</span><input type="file" accept="image/*" data-file></label>
       <button class="btn red" data-del style="margin-top:10px">حذف العرض</button></div>`).join('');
@@ -210,6 +217,7 @@ $('#t-offers').addEventListener('change', async e => {
   const c = e.target.closest('.card'); if (!c) return; const o = DB.offers[+c.dataset.i]; markDirty();
   if (e.target.matches('[data-txt]')) o.text = e.target.value;
   else if (e.target.matches('[data-vis]')) o.visible = e.target.checked;
+  else if (e.target.matches('[data-oprice]')) { const v = e.target.value; if (v === '') delete o.price; else o.price = Math.max(0, +v); }
   else if (e.target.matches('[data-file]') && e.target.files[0]) { try { o.img = await stageImage(e.target.files[0], `assets/uploads/offer-${o.id}-${stamp()}.jpg`); renderOffers(); } catch (er) { toast(er.message); } }
 });
 $('#t-offers').addEventListener('click', e => {
@@ -219,24 +227,26 @@ $('#t-offers').addEventListener('click', e => {
 function addOffer() {
   openSheet(`<h2>إضافة عرض</h2><label class="f"><span>صورة العرض (إلزامية)</span><input type="file" id="ofile" accept="image/*"></label>
     <label class="f"><span>نص العرض أو الخصم</span><textarea id="otxt" rows="3"></textarea></label>
+    <label class="f"><span>سعر العرض (اختياري)</span><input type="number" id="oprice" min="0" inputmode="decimal" placeholder="فارغ = السعر عند التأكيد"></label>
     <button class="btn fill" id="odone" style="width:100%;margin-top:14px">إضافة</button>`);
   sheet.onchange = null;
   sheet.onclick = async e => {
     if (e.target.id !== 'odone') return;
     const f = $('#ofile').files[0]; if (!f) return toast('اختر صورة للعرض');
     const id = 'o' + stamp();
-    try { const img = await stageImage(f, `assets/uploads/offer-${id}.jpg`); (DB.offers = DB.offers || []).push({ id, img, text: $('#otxt').value.trim(), visible: true }); markDirty(); closeSheet(); } catch (er) { toast(er.message); }
+    try { const img = await stageImage(f, `assets/uploads/offer-${id}.jpg`); const pv = $('#oprice').value; (DB.offers = DB.offers || []).push({ id, img, text: $('#otxt').value.trim(), visible: true, ...(pv !== '' ? { price: Math.max(0, +pv) } : {}) }); markDirty(); closeSheet(); } catch (er) { toast(er.message); }
   };
 }
 
 /* ---------- الأحجام الافتراضية ---------- */
 function renderSizes() {
-  $('#t-sizes').innerHTML = `<p class="note">الأسعار الافتراضية تنطبق على كل العطور، ويمكنك تغيير الحجم أو السعر لعطر معين من صفحة تعديله. أوريجينال وأوتلت وهاي كوبي لقسمي الشرقية والغربية، والسعر الأخير لتركيبات عطرية وبادي سبلاش. الحجم بلا سعر يظهر للعميل «السعر عند التأكيد».</p>` +
-    DB.settings.sizes.map(s => `<div class="card"><label class="ck" style="margin:0 0 6px"><input type="checkbox" data-d="${s.ml}" ${s.on ? 'checked' : ''}>${s.ml} مل</label>${priceGrid('data-dp', s.ml, s.price, null)}</div>`).join('');
+  $('#t-sizes').innerHTML = `<p class="note">الأسعار الافتراضية تنطبق على كل العطور، وتقدر تغيّرها لعطر معين من صفحة تعديله. علامة ✓ بجانب اسم الجودة = الحجم متاح في هذه الجودة، وأزلها لإخفاء الحجم في هذه الجودة فقط (يفضل ظاهراً في الجودات الأخرى). الحجم بلا سعر يظهر للعميل «السعر عند التأكيد».</p>` +
+    DB.settings.sizes.map(s => `<div class="card"><label class="ck" style="margin:0 0 6px"><input type="checkbox" data-d="${s.ml}" ${s.on ? 'checked' : ''}>${s.ml} مل</label>${priceGrid('data-dp', 'data-dq', s.ml, s.price, null, s.q || {})}</div>`).join('');
 }
 $('#t-sizes').addEventListener('change', e => {
   const t = e.target; markDirty();
   if (t.dataset.d) DB.settings.sizes.find(s => String(s.ml) === t.dataset.d).on = t.checked;
+  if (t.dataset.dq) { const [ml, k] = t.dataset.dq.split(':'), s = DB.settings.sizes.find(x => String(x.ml) === ml); s.q = s.q || {}; s.q[k] = t.checked; }
   if (t.dataset.dp) { const [ml, k] = t.dataset.dp.split(':'), s = DB.settings.sizes.find(x => String(x.ml) === ml); s.price = s.price || {}; s.price[k] = t.value === '' ? null : Math.max(0, +t.value); }
 });
 

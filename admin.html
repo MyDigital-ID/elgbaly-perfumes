@@ -7,7 +7,7 @@
 <title>لوحة التحكم — عطور الجبالي</title>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#050f2e;--navy2:#0a1f55;--gold:#e8c765;--ivory:#f7efd8;--mute:#cfc6a6;--line:rgba(232,199,101,.45)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -15,7 +15,7 @@ body{margin:0;background:#03091c;color:var(--ivory);font-family:"Tajawal",system
 button,input,select,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
 header{position:sticky;top:0;z-index:20;background:rgba(5,15,46,.96);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 8px}
-header h1{margin:0;font-family:"Reem Kufi",sans-serif;font-size:22px;color:var(--gold)}
+header h1{margin:0;font-family:"Tajawal",sans-serif;font-size:22px;color:var(--gold)}
 #status{font-size:13px;color:var(--mute);min-height:20px}
 nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
 nav.tabs button{flex:none;border:1px solid var(--line);background:transparent;border-radius:18px;padding:6px 14px;color:var(--ivory)}
@@ -30,7 +30,7 @@ input[type=text],input[type=search],input[type=number],input[type=password],sele
 .arow{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid rgba(232,199,101,.28);border-radius:10px;margin-bottom:8px;background:#071441;width:100%;text-align:right}
 .arow img{width:54px;height:54px;border-radius:8px;object-fit:cover;flex:none}
 .arow .m{flex:1;min-width:0}
-.arow .m b{font-family:"Reem Kufi",sans-serif;font-size:19px;color:var(--gold)}
+.arow .m b{font-family:"Tajawal",sans-serif;font-size:19px;color:var(--gold)}
 .arow .m small{display:block;color:var(--mute);font-size:12px}
 .tag{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:12px;margin-left:4px;color:var(--mute)}
 .tag.g{color:var(--gold)}
@@ -48,18 +48,18 @@ label.f>span{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
 #scrim.on{display:block}
 #sheet{position:fixed;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;max-height:92dvh;overflow:auto;background:linear-gradient(#0a1f55,#050f2e);border-top:1px solid var(--gold);border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 18px);z-index:50;transform:translateY(106%);transition:transform .3s}
 #sheet.on{transform:none}
-#sheet h2{margin:0 0 6px;font-family:"Reem Kufi",sans-serif;color:var(--gold);font-size:22px}
+#sheet h2{margin:0 0 6px;font-family:"Tajawal",sans-serif;color:var(--gold);font-size:22px}
 #sheet .thumb{width:120px;height:120px;border-radius:10px;object-fit:cover;border:1px solid var(--gold);display:block;margin:6px auto}
 #savebar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 10px);background:rgba(5,15,46,.96);border-top:1px solid var(--line);display:flex;gap:10px;justify-content:center}
 #savebar .btn{flex:1;max-width:340px}
 #savebar .btn[disabled]{opacity:.45}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--gold);color:#1a1200;padding:10px 18px;border-radius:20px;font-weight:700;z-index:90;display:none;max-width:90vw;text-align:center}
-.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pgrid label small{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pgrid label small{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-bottom:3px}.pgrid label small input{width:18px;height:18px;margin:0;accent-color:#e8c765}
 body:not(.in) header,body:not(.in) main,body:not(.in) #savebar,body:not(.in) #sheet,body:not(.in) #scrim{display:none!important}
 #login{display:none;min-height:100dvh;place-items:center;padding:20px}
 body:not(.in) #login{display:grid}
 .lbox{width:100%;max-width:360px;border:1px solid var(--line);border-radius:14px;padding:22px;background:#071441;text-align:center}
-.lbox h2{margin:0 0 6px;font-family:"Reem Kufi",sans-serif;color:var(--gold);font-size:26px}
+.lbox h2{margin:0 0 6px;font-family:"Tajawal",sans-serif;color:var(--gold);font-size:26px}
 #lerr{color:#ff9d8f;min-height:22px;margin-top:10px;font-size:14px}
 .note{font-size:13px;color:var(--mute);line-height:1.8}
 </style>

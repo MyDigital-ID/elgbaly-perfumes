@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const CATS = { oriental: 'عطور شرقية', western: 'عطور غربية', bodysplash: 'بادي سبلاش', blends: 'تركيبات عطرية' };
 const QCATS = ['oriental', 'western'];                       // الأقسام التي فيها اختيار الجودة
-const QUALS = { original: 'أوريجينال', outlet: 'أوتلت', copy: 'هاي كوبي' };
+const QUALS = { original: 'أوريجينال', outlet: 'أوتلت', copy: 'ماستر بوكس' };
 const GEN = { men: 'عطور رجالي', women: 'عطور نسائي', unisex: 'عطور للجنسين' };
 const GENS = { men: 'رجالي', women: 'نسائي', unisex: 'للجنسين' };
 const I = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -39,7 +39,8 @@ function sizesOf(p, k) {
   return DB.settings.sizes.map(s => {
     const o = (p.over || {})[s.ml] || {};
     const price = (o.price && o.price[k] != null) ? o.price[k] : (s.price && s.price[k] != null ? s.price[k] : null);
-    return { ml: s.ml, on: o.on != null ? o.on : s.on, price };
+    const qa = (o.q && o.q[k] != null) ? o.q[k] : (s.q && s.q[k] != null ? s.q[k] : true);
+    return { ml: s.ml, on: (o.on != null ? o.on : s.on) && qa, price };
   }).filter(s => s.on);
 }
 const priceOf = (p, ml, k) => { const s = sizesOf(p, k).find(x => x.ml === ml); return s ? s.price : null; };
@@ -58,7 +59,7 @@ async function load() {
   $('#lnkCall').href = 'tel:+' + s.phone; $('#lnkWa').href = 'https://wa.me/' + s.phone;
   $('#lnkFb').href = s.facebook; $('#lnkMap').href = s.map;
   $('#sideAddr').textContent = s.address + ' — ' + s.phoneDisplay; $('#footAddr').textContent = s.address;
-  CART = CART.filter(it => byId(it.pid)); saveCart();
+  CART = CART.filter(it => it.t === 'offer' || byId(it.pid)); saveCart();
   route();
 }
 
@@ -73,7 +74,7 @@ function coverflow(host, items, opt = {}) {
     d.innerHTML = `<img src="${esc(it.img)}" alt="" draggable="false" loading="${i < 4 ? 'eager' : 'lazy'}"><div class="cap">${it.cap}</div>`;
     host.appendChild(d); return d;
   });
-  let a = 0, sx = 0, dx = 0, drag = false, moved = false, last = 0;
+  let a = 0, sx = 0, dx = 0, drag = false, moved = false, last = 0, cap = false;
   const SP = () => Math.max(84, Math.min((host.clientWidth || 360) * 0.34, 150));
   function paint(off = 0) {
     const sp = SP();
@@ -88,8 +89,8 @@ function coverflow(host, items, opt = {}) {
     });
   }
   const clamp = v => Math.max(0, Math.min(els.length - 1, v));
-  host.onpointerdown = e => { drag = true; moved = false; sx = e.clientX; dx = 0; last = Date.now(); host.classList.add('drag'); try { host.setPointerCapture(e.pointerId); } catch (_) {} };
-  host.onpointermove = e => { if (!drag) return; dx = e.clientX - sx; if (Math.abs(dx) > 6) moved = true; paint(dx / SP()); };
+  host.onpointerdown = e => { drag = true; moved = false; cap = false; sx = e.clientX; dx = 0; last = Date.now(); host.classList.add('drag'); };
+  host.onpointermove = e => { if (!drag) return; dx = e.clientX - sx; if (Math.abs(dx) > 6) { moved = true; if (!cap) { cap = true; try { host.setPointerCapture(e.pointerId); } catch (_) {} } } paint(dx / SP()); };
   const end = () => { if (!drag) return; drag = false; host.classList.remove('drag'); a = clamp(a - Math.round(dx / SP())); dx = 0; last = Date.now(); paint(); };
   host.onpointerup = end; host.onpointercancel = end;
   els.forEach((e, i) => e.addEventListener('click', () => {
@@ -104,7 +105,18 @@ function coverflow(host, items, opt = {}) {
 /* ---------- الشاشات ---------- */
 const views = { home: $('#v-home'), cat: $('#v-cat'), q: $('#v-q'), list: $('#v-list') };
 function show(name) { Object.entries(views).forEach(([k, v]) => v.hidden = k !== name); }
-function setTop() { $('#top').classList.toggle('solid', !views.home.hidden ? scrollY > innerWidth * 0.5 : true); }
+function setTop() {
+  $('#top').classList.toggle('solid', !views.home.hidden ? scrollY > innerWidth * 0.5 : true);
+  $('#toTop').hidden = scrollY < 500;
+  $('#backBtn').hidden = BACK === null;
+}
+let BACK = null;
+$('#toTop').addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+$('#backBtn').addEventListener('click', () => { if (BACK !== null) location.hash = BACK; });
+$('#homeBtn').addEventListener('click', e => {
+  e.preventDefault(); closeAll(); clearReplace();
+  if (location.hash && location.hash !== '#') location.hash = ''; else scrollTo({ top: 0, behavior: 'smooth' });
+});
 addEventListener('scroll', setTop, { passive: true });
 
 const frame = (href, img, title, icon) => `<a class="frame" href="${href}"><img src="${esc(img)}" alt="" loading="lazy"><span class="ic">${icon}</span><span class="t">${title}</span><span class="ch">‹</span></a>`;
@@ -127,26 +139,26 @@ function renderHome() {
 
 function route() {
   if (!DB) return;
-  closeAll();
+  closeAll(); BACK = null;
   const [t, a, b, c] = location.hash.replace(/^#/, '').split('/');
   $('#q').value = ''; searchRender();
   const ci = DB.settings.catImages;
   if (t === 'c' && CATS[a]) {
     show('cat'); $('#catTitle').textContent = CATS[a];
     $('#genFrames').innerHTML = Object.keys(GEN).map(g => frame(hasQ(a) && QCATS.includes(a) ? `#q/${a}/${g}` : `#l/${a}/${g}/std`, ci[g], GEN[g], ICON[g])).join('');
-    $('#backCat').onclick = () => { location.hash = ''; };
+    BACK = '';
     scrollTo(0, 0);
   } else if (t === 'q' && QCATS.includes(a) && GEN[b]) {
     show('q'); $('#qTitle').textContent = CATS[a].replace('عطور ', '') + ' — ' + GENS[b];
     $('#qFrames').innerHTML = Object.keys(QUALS).map(k => frame(`#l/${a}/${b}/${k}`, ci[k], QUALS[k], ICON[k])).join('');
-    $('#backQ').onclick = () => { location.hash = '#c/' + a; };
+    BACK = '#c/' + a;
     scrollTo(0, 0);
   } else if (t === 'l' && CATS[a] && GEN[b] && (QCATS.includes(a) ? QUALS[c] : c === 'std')) {
     show('list');
     $('#listTitle').textContent = CATS[a].replace('عطور ', '') + ' — ' + GENS[b] + (QUALS[c] ? ' — ' + QUALS[c] : '');
     const list = visible().filter(p => (p.cat == null || p.cat === a) && (p.gender == null || p.gender === b));
     $('#listGrid').innerHTML = list.length ? list.map(p => card(p, c)).join('') : '<p class="empty" style="grid-column:1/-1">لا توجد عطور في هذا القسم حالياً.</p>';
-    $('#backList').onclick = () => { location.hash = QCATS.includes(a) ? `#q/${a}/${b}` : '#c/' + a; };
+    BACK = QCATS.includes(a) ? `#q/${a}/${b}` : '#c/' + a;
     scrollTo(0, 0);
   } else {
     show('home'); renderHome();
@@ -204,7 +216,7 @@ function openProduct(p, key) {
       <div class="chips">${sz.map(s => `<button class="chip ${s.ml === sel ? 'on' : ''}" data-ml="${s.ml}"><b>${s.ml} مل</b><small>${s.price != null ? money(s.price) : 'السعر عند التأكيد'}</small></button>`).join('')}</div>
       <div class="qrow"><span>الكمية</span><div class="qty"><button data-q="-1" aria-label="أقل">−</button><b>${qty}</b><button data-q="1" aria-label="أكثر">+</button></div></div>
       <button class="cta" data-add>أضف إلى السلة${cur && cur.price != null ? ' — ' + money(cur.price * qty) : ''}</button>`
-      : '<p class="none">هذا العطر غير متاح حالياً.</p>');
+      : '<p class="none">' + (withQ ? 'غير متاح بهذه الجودة حالياً.' : 'هذا العطر غير متاح حالياً.') + '</p>');
   };
   el.onclick = e => {
     if (e.target.closest('[data-x]')) return closeAll();
@@ -217,27 +229,53 @@ function openProduct(p, key) {
 }
 function openOffer(o) {
   const el = $('#pm');
-  el.innerHTML = `<button class="x" data-x aria-label="إغلاق">×</button><div class="pm-img"><img src="${esc(o.img)}" alt=""></div><div class="offer-t">${esc(o.text)}</div>`;
-  el.onclick = e => { if (e.target.closest('[data-x]')) closeAll(); };
+  const price = (o.price !== undefined && o.price !== null && o.price !== '') ? Number(o.price) : null;
+  el.innerHTML = `<button class="x" data-x aria-label="إغلاق">×</button><div class="pm-img"><img src="${esc(o.img)}" alt=""></div>
+    <div class="offer-t">${esc(o.text)}</div>
+    <div class="sum"><span>سعر العرض</span><span>${price != null ? money(price) : 'السعر عند التأكيد'}</span></div>
+    <button class="cta" data-addo>إضافة العرض</button>
+    <button class="cta ghost" data-x>رجوع</button>`;
+  el.onclick = e => {
+    if (e.target.closest('[data-addo]')) { addOfferToCart(o); closeAll(); return; }
+    if (e.target.closest('[data-x]')) closeAll();
+  };
   openLayer(el); el.scrollTop = 0;
 }
 
 /* ---------- السلة ---------- */
-function updateBadge() { const n = CART.reduce((s, i) => s + i.q, 0), b = $('#badge'); b.hidden = !n; b.textContent = n; }
+const GOVS = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الشرقية', 'الدقهلية', 'الغربية', 'المنوفية', 'البحيرة', 'كفر الشيخ', 'دمياط', 'بورسعيد', 'الإسماعيلية', 'السويس', 'شمال سيناء', 'جنوب سيناء', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'الوادي الجديد', 'مطروح'];
+const isOffer = it => it.t === 'offer';
 const same = (i, pid, ml, k) => i.pid === pid && i.ml === ml && i.k === k;
+const form = { name: '', phone: '', gov: '', addr: '', note: '' };
+let step = 1;
+function updateBadge() { const n = CART.reduce((s, i) => s + i.q, 0), b = $('#badge'); b.hidden = !n; b.textContent = n; }
 function addToCart(pid, ml, k, q) {
-  if (replacing) { CART = CART.filter(i => !same(i, replacing.pid, replacing.ml, replacing.k)); clearReplace(); }
-  const f = CART.find(i => same(i, pid, ml, k));
+  if (replacing) { CART = CART.filter(i => isOffer(i) || !same(i, replacing.pid, replacing.ml, replacing.k)); clearReplace(); }
+  const f = CART.find(i => !isOffer(i) && same(i, pid, ml, k));
   if (f) f.q = Math.min(99, f.q + q); else CART.push({ pid, ml, k, q });
   saveCart(); toast('تمت الإضافة إلى السلة');
 }
+function addOfferToCart(o) {
+  const price = (o.price !== undefined && o.price !== null && o.price !== '') ? Number(o.price) : null;
+  const f = CART.find(i => isOffer(i) && i.oid === o.id);
+  if (f) f.q = Math.min(99, f.q + 1); else CART.push({ t: 'offer', oid: o.id, text: o.text, img: o.img, price, q: 1 });
+  saveCart(); toast('تمت إضافة العرض إلى السلة');
+}
 function clearReplace() { replacing = null; const c = $('#repChip'); if (c) c.remove(); }
+const cartHead = t => `<button class="x" data-x aria-label="إغلاق">×</button><div class="ch-h">${t}</div>`;
+const qtyBox = q => `<div class="qty"><button data-q="-1" aria-label="أقل">−</button><b>${q}</b><button data-q="1" aria-label="أكثر">+</button></div>`;
 function drawCart() {
   const c = $('#cart');
-  const head = '<button class="x" data-x aria-label="إغلاق">×</button><div class="ch-h">سلة المشتريات</div>';
-  if (!CART.length) { c.innerHTML = head + '<p class="none">السلة فارغة. اختر عطراً من الأقسام وأضفه هنا.</p>'; return; }
+  if (!CART.length) { step = 1; c.innerHTML = cartHead('سلة المشتريات') + '<p class="none">السلة فارغة. اختر عطراً من الأقسام وأضفه هنا.</p>'; return; }
+  if (step === 2) return drawForm();
   let total = 0, unpriced = false;
   const rows = CART.map((it, i) => {
+    if (isOffer(it)) {
+      if (it.price != null) total += it.price * it.q; else unpriced = true;
+      return `<div class="row" data-i="${i}"><img src="${esc(it.img)}" alt="">
+        <div class="inf"><b>عرض</b><div class="otx">${esc(it.text)}</div>${qtyBox(it.q)}</div>
+        <div class="sd"><span class="pr">${it.price != null ? money(it.price * it.q) : '—'}</span><button class="mini del" data-del>حذف</button></div></div>`;
+    }
     const p = byId(it.pid), sz = sizesOf(p, it.k);
     if (!sz.find(s => s.ml === it.ml)) sz.push({ ml: it.ml, price: null });
     const pr = priceOf(p, it.ml, it.k);
@@ -245,61 +283,77 @@ function drawCart() {
     return `<div class="row" data-i="${i}"><img src="${esc(p.img)}" alt="">
       <div class="inf"><b>${esc(p.name)}</b>${it.k !== 'std' ? `<small>${QUALS[it.k]}</small>` : ''}
         <select data-sz aria-label="الحجم">${sz.map(s => `<option value="${s.ml}" ${s.ml === it.ml ? 'selected' : ''}>${s.ml} مل</option>`).join('')}</select>
-        <div class="qty"><button data-q="-1" aria-label="أقل">−</button><b>${it.q}</b><button data-q="1" aria-label="أكثر">+</button></div></div>
+        ${qtyBox(it.q)}</div>
       <div class="sd"><span class="pr">${pr != null ? money(pr * it.q) : '—'}</span><button class="mini" data-rep>استبدال</button><button class="mini del" data-del>حذف</button></div></div>`;
   }).join('');
-  c.innerHTML = head + rows +
+  c.innerHTML = cartHead('سلة المشتريات') + rows +
     `<div class="total"><span>الإجمالي<small>${unpriced ? 'الأصناف بدون سعر يحددها المحل عند التأكيد' : ''}</small></span><span>${total ? money(total) : '—'}</span></div>
-     <label class="fld"><span>الاسم</span><input id="cName" autocomplete="name" placeholder="اكتب اسمك"></label>
-     <label class="fld"><span>ملاحظات (اختياري)</span><textarea id="cNote" rows="2" placeholder="العنوان أو أي تفاصيل للطلب"></textarea></label>
-     <button class="cta" data-ok>تأكيد الطلب عبر واتساب</button>`;
+     <button class="cta" data-next>تأكيد الطلب</button>`;
 }
-function openCart() { clearReplace(); drawCart(); openLayer($('#cart')); $('#cart').scrollTop = 0; }
+function drawForm() {
+  $('#cart').innerHTML = cartHead('بيانات الطلب') +
+    `<label class="fld"><span>الاسم</span><input id="fName" autocomplete="name" value="${esc(form.name)}"></label>
+     <label class="fld"><span>الموبايل</span><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(form.phone)}"></label>
+     <label class="fld"><span>المحافظة</span><select id="fGov"><option value="" disabled ${form.gov ? '' : 'selected'}>اختر المحافظة</option>${GOVS.map(g => `<option ${g === form.gov ? 'selected' : ''}>${g}</option>`).join('')}</select></label>
+     <label class="fld"><span>العنوان</span><textarea id="fAddr" rows="2">${esc(form.addr)}</textarea></label>
+     <label class="fld"><span>ملاحظات إضافية</span><textarea id="fNote" rows="3" placeholder="ملاحظات حول طريقة التغليف - موعد الاستلام - رقم موبايل إضافي">${esc(form.note)}</textarea></label>
+     <button class="cta" data-send>إرسال الطلب عبر واتساب</button>
+     <button class="cta ghost" data-back>رجوع للسلة</button>`;
+}
+function openCart() { clearReplace(); step = 1; drawCart(); openLayer($('#cart')); $('#cart').scrollTop = 0; }
 $('#cartBtn').addEventListener('click', openCart);
 $('#cart').addEventListener('click', e => {
   if (e.target.closest('[data-x]')) return closeAll();
+  if (e.target.closest('[data-next]')) { step = 2; drawCart(); $('#cart').scrollTop = 0; return; }
+  if (e.target.closest('[data-back]')) { step = 1; drawCart(); $('#cart').scrollTop = 0; return; }
+  if (e.target.closest('[data-send]')) return sendOrder();
   const row = e.target.closest('.row');
   if (row) {
     const i = +row.dataset.i, it = CART[i];
     const q = e.target.closest('[data-q]');
-    if (q) { it.q = Math.max(1, Math.min(99, it.q + +q.dataset.q)); saveCart(); keepForm(); return; }
-    if (e.target.closest('[data-del]')) { CART.splice(i, 1); saveCart(); keepForm(); return; }
+    if (q) { it.q = Math.max(1, Math.min(99, it.q + +q.dataset.q)); saveCart(); drawCart(); return; }
+    if (e.target.closest('[data-del]')) { CART.splice(i, 1); saveCart(); drawCart(); return; }
     if (e.target.closest('[data-rep]')) {
       replacing = { pid: it.pid, ml: it.ml, k: it.k }; closeAll();
       const b = document.createElement('button'); b.id = 'repChip'; b.className = 'rep-chip'; b.textContent = 'اختر العطر البديل — إلغاء الاستبدال';
       b.onclick = clearReplace; document.body.appendChild(b); return;
     }
   }
-  if (e.target.closest('[data-ok]')) sendOrder();
 });
-$('#cart').addEventListener('change', e => {
+const FIELD = { fName: 'name', fPhone: 'phone', fGov: 'gov', fAddr: 'addr', fNote: 'note' };
+['input', 'change'].forEach(ev => $('#cart').addEventListener(ev, e => {
+  if (FIELD[e.target.id]) { form[FIELD[e.target.id]] = e.target.value; return; }
+  if (ev !== 'change') return;
   const sel = e.target.closest('[data-sz]'); if (!sel) return;
   const i = +sel.closest('.row').dataset.i, ml = +sel.value, it = CART[i];
-  const other = CART.findIndex((x, n) => n !== i && same(x, it.pid, ml, it.k));
+  const other = CART.findIndex((x, n) => n !== i && !isOffer(x) && same(x, it.pid, ml, it.k));
   if (other >= 0) { CART[other].q = Math.min(99, CART[other].q + it.q); CART.splice(i, 1); } else it.ml = ml;
-  saveCart(); keepForm();
-});
-function keepForm() {
-  const n = $('#cName') ? $('#cName').value : '', t = $('#cNote') ? $('#cNote').value : '';
-  drawCart();
-  if ($('#cName')) { $('#cName').value = n; $('#cNote').value = t; }
-}
+  saveCart(); drawCart();
+}));
 function sendOrder() {
-  const name = $('#cName').value.trim();
-  if (!name) { toast('اكتب اسمك لإكمال الطلب'); $('#cName').focus(); return; }
+  const bad = (m, id) => { toast(m); const el = $('#' + id); if (el) el.focus(); };
+  const phone = norm(form.phone).replace(/\D/g, '');
+  if (form.name.trim().length < 2) return bad('اكتب اسمك', 'fName');
+  if (phone.length < 10 || phone.length > 15) return bad('اكتب رقم موبايل صحيح', 'fPhone');
+  if (!form.gov) return bad('اختر المحافظة', 'fGov');
+  if (form.addr.trim().length < 5) return bad('اكتب العنوان بالتفصيل', 'fAddr');
   let total = 0, unpriced = false;
   const lines = CART.map((it, n) => {
+    if (isOffer(it)) {
+      if (it.price != null) total += it.price * it.q; else unpriced = true;
+      return `${n + 1}) عرض: ${it.text.replace(/\s+/g, ' ')} × ${it.q}` + (it.price != null ? ` = ${money(it.price * it.q)}` : ' (السعر عند التأكيد)');
+    }
     const p = byId(it.pid), pr = priceOf(p, it.ml, it.k);
     if (pr != null) total += pr * it.q; else unpriced = true;
     return `${n + 1}) ${dispName(p)}${it.k !== 'std' ? ' (' + QUALS[it.k] + ')' : ''} — ${it.ml} مل × ${it.q}` + (pr != null ? ` = ${money(pr * it.q)}` : ' (السعر عند التأكيد)');
   });
-  const note = $('#cNote').value.trim();
-  const msg = `طلب جديد من موقع عطور الجبالي\nالاسم: ${name}\n\n${lines.join('\n')}\n\n` +
+  const note = form.note.trim();
+  const msg = `طلب جديد من موقع عطور الجبالي\nالاسم: ${form.name.trim()}\nالموبايل: ${form.phone.trim()}\nالمحافظة: ${form.gov}\nالعنوان: ${form.addr.trim()}\n\n${lines.join('\n')}\n\n` +
     (total ? `الإجمالي: ${money(total)}${unpriced ? ' + أصناف بدون سعر' : ''}\n` : '') + (note ? `ملاحظات: ${note}\n` : '');
   const a = document.createElement('a');
   a.href = `https://wa.me/${DB.settings.phone}?text=${encodeURIComponent(msg)}`; a.target = '_blank'; a.rel = 'noopener';
   document.body.appendChild(a); a.click(); a.remove();
-  CART = []; saveCart(); closeAll(); toast('تم تجهيز طلبك على واتساب');
+  CART = []; saveCart(); form.note = ''; step = 1; closeAll(); toast('تم تجهيز طلبك على واتساب');
 }
 
 /* ---------- تثبيت التطبيق ---------- */

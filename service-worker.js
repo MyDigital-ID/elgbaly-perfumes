@@ -1,4 +1,4 @@
-const V = 'jabali-v4';
+const V = 'jabali-v5';
 const SHELL = ['loader.js', './', 'index.html', 'style.css', 'script.js', 'manifest.json', 'assets/icons/icon-192.png', 'assets/apple-touch-icon.png', 'assets/images/ui/banner.jpg', 'assets/images/ui/bg.jpg', 'assets/images/ui/splash-poster.jpg', 'site-data.json'];
 
 self.addEventListener('install', e => {
