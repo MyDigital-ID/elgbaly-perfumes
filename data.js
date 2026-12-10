@@ -104,6 +104,17 @@ function fix(DB) {
   DB.offers = DB.offers || [];
 }
 
-root.JB = { migrate, fix, keysOf, mkSizes, TIERS, SECS, PERF, BLEND };
+// حقول بالشكل القديم تُكتب مع الحفظ حتى يقبل الـ Worker الملف (فحص الشكل القديم) — الموقع الجديد لا يستخدمها
+const LEGACY_IMG = { oriental: 'assets/images/21.jpg', western: 'assets/images/13.jpg', bodysplash: 'assets/images/42.jpg', blends: 'assets/images/14.jpg', men: 'assets/images/93.jpg', women: 'assets/images/16.jpg', unisex: 'assets/images/122.jpg', original: 'assets/images/94.jpg', outlet: 'assets/images/57.jpg', copy: 'assets/images/58.jpg' };
+function compat(DB) {
+  const S = DB.settings, mls = new Set([30, 50, 75, 100, 125, 150, 200]);
+  (S.sections || []).forEach(s => (s.sizes || []).forEach(z => mls.add(z.ml)));
+  S.sizes = [...mls].sort((a, b) => a - b).map(ml => ({ ml, on: true, price: { original: null, outlet: null, copy: null, std: null } }));
+  S.catImages = Object.assign({}, LEGACY_IMG, S.catImages || {});
+  (S.sections || []).forEach(s => { if (s.img && ['men', 'women', 'blends', 'bodysplash'].includes(s.id)) S.catImages[s.id] = s.img; });
+  DB.products.forEach(p => { if (p.cat === undefined) p.cat = null; if (p.gender === undefined) p.gender = null; });
+  return DB;
+}
+root.JB = { migrate, fix, compat, keysOf, mkSizes, TIERS, SECS, PERF, BLEND };
 if (typeof module !== 'undefined') module.exports = root.JB;
 })(typeof window !== 'undefined' ? window : globalThis);

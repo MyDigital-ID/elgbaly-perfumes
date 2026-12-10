@@ -56,7 +56,7 @@ async function loadDB() {
 }
 async function save() {
   if (!DB) return;
-  const out = JSON.parse(JSON.stringify(DB));
+  const out = JB.compat(JSON.parse(JSON.stringify(DB)));
   const btn = $('#saveBtn'); btn.disabled = true; btn.textContent = 'جارٍ الحفظ…';
   try {
     for (const [p, v] of Object.entries(pending)) {
