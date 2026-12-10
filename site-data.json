@@ -363,7 +363,8 @@
      "price": {
       "std": 400,
       "masterbox": 600
-     }
+     },
+     "on": false
     },
     "75": {
      "price": {
@@ -371,7 +372,8 @@
       "outlet": 1500,
       "masterbox": 750,
       "std": 600
-     }
+     },
+     "on": false
     },
     "100": {
      "price": {
