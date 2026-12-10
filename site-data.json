@@ -109,7 +109,8 @@
       "copy": 600,
       "original": 0,
       "outlet": 0
-     }
+     },
+     "on": false
     },
     "75": {
      "price": {
@@ -117,7 +118,8 @@
       "outlet": 1500,
       "copy": 750,
       "std": 600
-     }
+     },
+     "on": false
     },
     "100": {
      "price": {
