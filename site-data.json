@@ -405,9 +405,32 @@
    "img": "assets/images/2.jpg",
    "best": false,
    "hidden": false,
-   "over": {},
-   "sec": null,
-   "tier": null,
+   "over": {
+    "50": {
+     "on": false
+    },
+    "75": {
+     "on": false
+    },
+    "100": {
+     "q": {
+      "outlet": false,
+      "copy": false,
+      "masterbox": false
+     },
+     "price": {
+      "original": 4000
+     }
+    },
+    "125": {
+     "on": false
+    },
+    "200": {
+     "on": false
+    }
+   },
+   "sec": "men",
+   "tier": "original",
    "cat": null,
    "gender": null
   },
