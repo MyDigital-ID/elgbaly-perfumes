@@ -249,8 +249,8 @@
     "name": "أجهزة كهربائية",
     "mode": "simple",
     "hidden": false,
-    "img": "",
-    "hdr": "",
+    "img": "assets/uploads/sec-devices-img-mxjqgm2q.jpg",
+    "hdr": "assets/uploads/sec-devices-hdr-mxjqgudh.jpg",
     "showHdr": true
    },
    {
@@ -258,8 +258,8 @@
     "name": "ساعات ومحافظ",
     "mode": "simple",
     "hidden": false,
-    "img": "",
-    "hdr": "",
+    "img": "assets/uploads/sec-watches-img-mxjqjy5r.jpg",
+    "hdr": "assets/uploads/sec-watches-hdr-mxjqk2zy.jpg",
     "showHdr": true
    }
   ],
@@ -3232,15 +3232,17 @@
   },
   {
    "id": 236,
-   "name": "منتج ١",
-   "img": "assets/images/ui/placeholder.jpg",
+   "name": "ماكينة حلاقة ذقن وتنعيم من كيمي",
+   "img": "assets/uploads/p-236-mxjqbq09.jpg",
    "sec": "devices",
    "tier": null,
    "best": false,
    "hidden": false,
    "over": {},
    "cat": null,
-   "gender": null
+   "gender": null,
+   "price": 450,
+   "notes": "ماكينة حلاقة ذقن و تنعيم من كيمي مع عدد اتنين مشط تدريج و كابل شحن USB \nقوة في الاداء شحن لمدة ٣ ساعات مع تشغيل لمدة ساعتين"
   },
   {
    "id": 237,
