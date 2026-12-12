@@ -246,3 +246,13 @@ html[data-theme="light"] .hero .theme button{color:#2b1a3a}
 html[data-theme="light"] .hero .theme button.on{color:#231700}
 html[data-theme="light"] .tbtn{background:linear-gradient(180deg,#7fd0fa 0%,#3aa6e8 55%,#2a8fd6 100%);border-color:rgba(205,236,255,.95);
   box-shadow:0 8px 18px rgba(20,90,150,.35),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 6px rgba(15,80,140,.3);text-shadow:0 1px 3px rgba(10,60,110,.5)}
+
+/* ===== تحسينات: القائمة الجانبية + وضوح الخطوط في الوضع الفاتح ===== */
+#sideSecs{display:contents}
+#side nav a{font-size:18px;font-weight:600;line-height:1.55}
+.side-h{position:relative;padding-left:62px}
+html[data-theme="light"]{--ivory:#000;--mute:#1b1b1b;--gold:#6a4200;--gold-d:#4a2d00}
+html[data-theme="light"] .foot{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:18px;margin:12px 14px calc(env(safe-area-inset-bottom,0px) + 22px);padding:20px 16px 18px;color:#000}
+html[data-theme="light"] .foot span,html[data-theme="light"] .rights span{color:#000}
+html[data-theme="light"] .rights{border-top-color:rgba(106,66,0,.35)}
+html[data-theme="light"] .fp{color:#6a4200;border-color:#6a4200;background:rgba(106,66,0,.08)}
