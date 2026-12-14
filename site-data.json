@@ -261,6 +261,24 @@
     "img": "assets/uploads/sec-watches-img-mxjqjy5r.jpg",
     "hdr": "assets/uploads/sec-watches-hdr-mxjqk2zy.jpg",
     "showHdr": true
+   },
+   {
+    "id": "xmxmkkg0m",
+    "name": "بخور  و معطرات جو",
+    "mode": "sizes",
+    "hidden": false,
+    "img": "",
+    "hdr": "",
+    "showHdr": true,
+    "sizes": [
+     {
+      "ml": 50,
+      "on": true,
+      "price": {
+       "std": null
+      }
+     }
+    ]
    }
   ],
   "sizes": [
