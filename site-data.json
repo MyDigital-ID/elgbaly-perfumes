@@ -251,7 +251,53 @@
      }
     ],
     "priceByBranch": false,
-    "branches": [],
+    "branches": [
+     {
+      "id": "bmxt07rcrqxg",
+      "name": "رجالي",
+      "hidden": false,
+      "icon": {
+       "k": "",
+       "v": ""
+      }
+     },
+     {
+      "id": "bmxt080fxlo5",
+      "name": "حريمي",
+      "hidden": false,
+      "icon": {
+       "k": "",
+       "v": ""
+      }
+     },
+     {
+      "id": "bmxt08ars1yy",
+      "name": "ميكسات",
+      "hidden": false,
+      "icon": {
+       "k": "",
+       "v": ""
+      }
+     },
+     {
+      "id": "bmxt08mvm7z6",
+      "name": "عطور شرقية",
+      "hidden": false,
+      "icon": {
+       "k": "",
+       "v": ""
+      }
+     },
+     {
+      "id": "bmxt0935dg4j",
+      "name": "عطور النيش للمتميزين فقط",
+      "hidden": false,
+      "icon": {
+       "k": "",
+       "v": ""
+      }
+     }
+    ],
     "groups": [],
     "note": "",
     "icon": ""
@@ -481,7 +527,8 @@
    "copy": "assets/images/58.jpg"
   },
   "texts": {
-   "home.strip": "أوريجينال أصلي |أوتلت|ماستر بوكس|كوبي"
+   "home.strip": "برفانات |ميك اب|أجهزة عناية شخصية|ساعات ومحافظ ",
+   "home.welcome": "مرحبا بكم في عالم الجبالي"
   }
  },
  "products": [
@@ -572,133 +619,159 @@
    "grp": {}
   },
   {
-   "id": 3,
-   "name": "3",
-   "img": "assets/images/3.jpg",
-   "best": true,
-   "hidden": false,
-   "over": {},
-   "sec": "men",
-   "cat": null,
-   "gender": null,
-   "br": "original",
-   "grp": {}
-  },
-  {
-   "id": 4,
-   "name": "4",
-   "img": "assets/images/4.jpg",
-   "best": false,
-   "hidden": false,
-   "over": {},
-   "sec": "men",
-   "cat": null,
-   "gender": null,
-   "br": "original",
-   "grp": {}
-  },
-  {
    "id": 5,
-   "name": "5",
+   "name": "ايس كريم اوريو من لطافة",
    "img": "assets/images/5.jpg",
    "best": false,
    "hidden": false,
-   "over": {},
-   "sec": "men",
+   "over": {
+    "50": {
+     "on": false
+    },
+    "75": {
+     "on": false
+    },
+    "100": {
+     "price": {
+      "masterbox": 500
+     }
+    },
+    "125": {
+     "on": false
+    },
+    "200": {
+     "on": false
+    }
+   },
+   "sec": "women",
    "cat": null,
    "gender": null,
-   "br": "original",
-   "grp": {}
-  },
-  {
-   "id": 6,
-   "name": "6",
-   "img": "assets/images/6.jpg",
-   "best": true,
-   "hidden": false,
-   "over": {},
-   "sec": "men",
-   "cat": null,
-   "gender": null,
-   "br": "original",
-   "grp": {}
-  },
-  {
-   "id": 7,
-   "name": "7",
-   "img": "assets/images/7.jpg",
-   "best": false,
-   "hidden": false,
-   "over": {},
-   "sec": "men",
-   "cat": null,
-   "gender": null,
-   "br": "original",
+   "br": "masterbox",
    "grp": {}
   },
   {
    "id": 8,
-   "name": "8",
+   "name": "اسكاندل احمر",
    "img": "assets/images/8.jpg",
-   "best": true,
+   "best": false,
    "hidden": false,
-   "over": {},
-   "sec": "men",
+   "over": {
+    "50": {
+     "on": false
+    },
+    "75": {
+     "on": false
+    },
+    "100": {
+     "price": {
+      "outlet": 400
+     }
+    },
+    "125": {
+     "on": false
+    },
+    "200": {
+     "on": false
+    }
+   },
+   "sec": "women",
    "cat": null,
    "gender": null,
-   "br": "original",
+   "br": "outlet",
    "grp": {}
   },
   {
    "id": 9,
-   "name": "9",
+   "name": "سينس من لافيرن",
    "img": "assets/images/9.jpg",
    "best": false,
    "hidden": false,
-   "over": {},
-   "sec": "men",
+   "over": {
+    "50": {
+     "on": false
+    },
+    "75": {
+     "on": false
+    },
+    "100": {
+     "price": {
+      "outlet": 400
+     }
+    },
+    "125": {
+     "on": false
+    },
+    "200": {
+     "on": false
+    }
+   },
+   "sec": "women",
    "cat": null,
    "gender": null,
-   "br": "original",
+   "br": "outlet",
    "grp": {}
   },
   {
    "id": 10,
-   "name": "10",
+   "name": "لاكوست وايت",
    "img": "assets/images/10.jpg",
    "best": false,
    "hidden": false,
-   "over": {},
-   "sec": "men",
+   "over": {
+    "30": {
+     "price": {
+      "std": 200
+     }
+    },
+    "50": {
+     "price": {
+      "std": 300
+     }
+    },
+    "75": {
+     "on": false
+    },
+    "100": {
+     "price": {
+      "std": 500
+     }
+    }
+   },
+   "sec": "blends",
    "cat": null,
    "gender": null,
-   "br": "original",
-   "grp": {}
-  },
-  {
-   "id": 11,
-   "name": "11",
-   "img": "assets/images/11.jpg",
-   "best": false,
-   "hidden": false,
-   "over": {},
-   "sec": "men",
-   "cat": null,
-   "gender": null,
-   "br": "original",
+   "br": "bmxt07rcrqxg",
    "grp": {}
   },
   {
    "id": 12,
-   "name": "12",
+   "name": "يم يم من ارماف",
    "img": "assets/images/12.jpg",
    "best": false,
    "hidden": false,
-   "over": {},
-   "sec": "men",
+   "over": {
+    "50": {
+     "on": false
+    },
+    "75": {
+     "on": false
+    },
+    "100": {
+     "price": {
+      "outlet": 500
+     }
+    },
+    "125": {
+     "on": false
+    },
+    "200": {
+     "on": false
+    }
+   },
+   "sec": "women",
    "cat": null,
    "gender": null,
-   "br": "original",
+   "br": "outlet",
    "grp": {}
   },
   {
